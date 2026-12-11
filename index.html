@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Mario Snake</title>
+    <style>
+        body {
+            background-color: #202020;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+
+<div style="display: flex; justify-content: center; align-items: center; background-color: #5c94fc; padding: 30px; border-radius: 12px; width: 620px; margin: 0 auto; box-shadow: 0px 10px 25px rgba(0,0,0,0.4); position: relative;">
+    
+    <!-- Left Decorative Mario Pipe -->
+    <div style="width: 45px; height: 180px; display: flex; flex-direction: column; align-items: center; margin-right: 15px;">
+        <div style="width: 55px; height: 30px; background: linear-gradient(90deg, #149c12, #24db21, #149c12); border: 4px solid #000; border-radius: 4px; box-shadow: inset 5px 0 5px rgba(255,255,255,0.3);"></div>
+        <div style="width: 45px; height: 150px; background: linear-gradient(90deg, #10800e, #1cba19, #10800e); border: 4px solid #000; border-top: none; box-shadow: inset 4px 0 4px rgba(255,255,255,0.3);"></div>
+    </div>
+
+    <!-- Main Game Window Container -->
+    <div id="game-container" style="text-align: center; font-family: 'Courier New', Courier, monospace;">
+        <h2 style="color: #f8f8f8; text-shadow: 3px 3px #ff0000; margin: 0 0 10px 0; font-size: 26px;">SUPER MARIO SNAKE</h2>
+        <div style="color: #f8f8f8; font-weight: bold; font-size: 16px; margin-bottom: 12px; display: flex; justify-content: space-around; align-items: center; gap: 10px;">
+            <div>Score: <span id="score">0</span> | High Score: <span id="high-score">0</span></div>
+            <div style="display: flex; gap: 5px;">
+                <button id="pauseBtn" style="padding: 5px 12px; background-color: #00b0ff; color: #fff; border: 2px solid #000; font-weight: bold; border-radius: 4px; cursor: pointer; font-family: 'Courier New', Courier, monospace;">Pause</button>
+                <button id="restartBtn" style="padding: 5px 12px; background-color: #ffcc00; color: #000; border: 2px solid #000; font-weight: bold; border-radius: 4px; cursor: pointer; font-family: 'Courier New', Courier, monospace;">Restart</button>
+            </div>
+        </div>
+        <canvas id="gameCanvas" width="400" height="400" style="background-color: #000000; border: 6px solid #e05000; border-radius: 4px; display: block; margin: 0 auto;"></canvas>
+        <div style="color: #f8f8f8; font-size: 12px; margin-top: 10px;">
+            Use <b>Arrow Keys</b> or <b>WASD</b> to move.<br>
+            Collect standard Red Mushrooms or grab the blinking <b>★ Stars</b> for bonus points!
+        </div>
+    </div>
+
+    <!-- Right Decorative Mario Pipe -->
+    <div style="width: 45px; height: 180px; display: flex; flex-direction: column; align-items: center; margin-left: 15px;">
+        <div style="width: 55px; height: 30px; background: linear-gradient(90deg, #149c12, #24db21, #149c12); border: 4px solid #000; border-radius: 4px; box-shadow: inset 5px 0 5px rgba(255,255,255,0.3);"></div>
+        <div style="width: 45px; height: 150px; background: linear-gradient(90deg, #10800e, #1cba19, #10800e); border: 4px solid #000; border-top: none; box-shadow: inset 4px 0 4px rgba(255,255,255,0.3);"></div>
+    </div>
+</div>
+
+<script>
+(function() {
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const scoreElement = document.getElementById('score');
+    const highScoreElement = document.getElementById('high-score');
+    const restartBtn = document.getElementById('restartBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+
+    const GRID_SIZE = 20;
+    const TILE_COUNT = canvas.width / GRID_SIZE;
+
+    let snake = [];
+    let dx = GRID_SIZE;
+    let dy = 0;
+    let score = 0;
+    let highScore = 0;
+    let gameInterval = null;
+    let isPaused = false;
+    let starFlashToggle = true;
+
+    let food = {x: 0, y: 0, isStar: false};
+
+    function initGame() {
+        snake = [
+            {x: 10 * GRID_SIZE, y: 10 * GRID_SIZE},
+            {x: 9 * GRID_SIZE, y: 10 * GRID_SIZE},
+            {x: 8 * GRID_SIZE, y: 10 * GRID_SIZE}
+        ];
+        dx = GRID_SIZE;
+        dy = 0;
+        score = 0;
+        scoreElement.innerText = score;
+        isPaused = false;
+        pauseBtn.innerText = "Pause";
+        spawnFood();
+        if (gameInterval) clearInterval(gameInterval);
+        gameInterval = setInterval(update, 160);
+    }
+
+    function spawnFood() {
+        food.x = Math.floor(Math.random() * TILE_COUNT) * GRID_SIZE;
+        food.y = Math.floor(Math.random() * TILE_COUNT) * GRID_SIZE;
+        food.isStar = Math.random() < 0.35;
+
+        let invalidLocation = false;
+        snake.forEach(part => {
+            if (part.x === food.x && part.y === food.y) invalidLocation = true;
+        });
+
+        if (invalidLocation) {
+            spawnFood();
+        }
+    }
+
+    function update() {
+        if (isPaused) return;
+        moveSnake();
+        if (checkGameOver()) {
+            endGame();
+            return;
+        }
+        checkFoodCollision();
+        starFlashToggle = !starFlashToggle;
+        draw();
+    }
+
+    function togglePause() {
+        if (gameInterval === null) return; // Don't pause if game is over
+        isPaused = !isPaused;
+        if (isPaused) {
+            pauseBtn.innerText = "Resume";
+            // Draw Pause Overlay
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = "20px 'Courier New'";
+            ctx.textAlign = 'center';
+            ctx.fillText("PAUSED", canvas.width / 2, canvas.height / 2);
+        } else {
+            pauseBtn.innerText = "Pause";
+        }
+    }
+
+    function moveSnake() {
+        const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+
+        if (head.x < 0) head.x = canvas.width - GRID_SIZE;
+        if (head.x >= canvas.width) head.x = 0;
+        if (head.y < 0) head.y = canvas.height - GRID_SIZE;
+        if (head.y >= canvas.height) head.y = 0;
+
+        snake.unshift(head);
+        snake.pop();
+    }
+
+    function checkFoodCollision() {
+        const head = snake[0];
+        if (head.x === food.x && head.y === food.y) {
+            score += food.isStar ? 30 : 10;
+            scoreElement.innerText = score;
+            if (score > highScore) {
+                highScore = score;
+                highScoreElement.innerText = highScore;
+            }
+            snake.push({...snake[snake.length - 1]});
+            spawnFood();
+        }
+    }
+
+    function checkGameOver() {
+        const head = snake[0];
+        for (let i = 1; i < snake.length; i++) {
+            if (head.x === snake[i].x && head.y === snake[i].y) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function drawStar(cx, cy, spikes, outerRadius, innerRadius) {
+        let rot = Math.PI / 2 * 3;
+        let x = cx;
+        let y = cy;
+        let step = Math.PI / spikes;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - outerRadius);
+        for (let i = 0; i < spikes; i++) {
+            x = cx + Math.cos(rot) * outerRadius;
+            y = cy + Math.sin(rot) * outerRadius;
+            ctx.lineTo(x, y);
+            rot += step;
+
+            x = cx + Math.cos(rot) * innerRadius;
+            y = cy + Math.sin(rot) * innerRadius;
+            ctx.lineTo(x, y);
+            rot += step;
+        }
+        ctx.lineTo(cx, cy - outerRadius);
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    function draw() {
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Draw Food
+        if (food.isStar) {
+            // Blinking Star (Draws a true five-point star)
+            ctx.fillStyle = starFlashToggle ? '#f8d818' : '#ffffff';
+            drawStar(food.x + GRID_SIZE/2, food.y + GRID_SIZE/2, 5, GRID_SIZE/2, GRID_SIZE/4);
+            
+            // Star Eyes
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(food.x + 7, food.y + 7, 1.5, 4);
+            ctx.fillRect(food.x + 11, food.y + 7, 1.5, 4);
+        } else {
+            // Red Mushroom
+            ctx.fillStyle = '#ff0000';
+            ctx.beginPath();
+            ctx.arc(food.x + GRID_SIZE/2, food.y + GRID_SIZE/2 - 2, GRID_SIZE/2, Math.PI, 0);
+            ctx.fill();
+            ctx.fillStyle = '#f8b878';
+            ctx.fillRect(food.x + 4, food.y + GRID_SIZE/2 - 2, 12, 10);
+        }
+
+        // Draw Snake (Mario)
+        snake.forEach((part, index) => {
+            if (index === 0) {
+                // Head (Mario's Cap)
+                ctx.fillStyle = '#ff0000';
+                ctx.fillRect(part.x, part.y, GRID_SIZE, GRID_SIZE);
+                ctx.fillStyle = '#f8b878';
+                ctx.fillRect(part.x + 3, part.y + 6, 14, 12);
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(part.x + 10, part.y + 10, 8, 4);
+                ctx.fillRect(part.x + 8, part.y + 4, 3, 4);
+            } else {
+                // Body overalls
+                ctx.fillStyle = (index % 2 === 0) ? '#00b0ff' : '#ff0000';
+                ctx.fillRect(part.x + 1, part.y + 1, GRID_SIZE - 2, GRID_SIZE - 2);
+            }
+        });
+    }
+
+    function endGame() {
+        clearInterval(gameInterval);
+        gameInterval = null;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#ff0000';
+        ctx.font = "24px 'Courier New'";
+        ctx.textAlign = 'center';
+        ctx.fillText("GAME OVER", canvas.width / 2, canvas.height / 2 - 10);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = "14px 'Courier New'";
+        ctx.fillText("Mario crashed!", canvas.width / 2, canvas.height / 2 + 20);
+    }
+
+    window.addEventListener('keydown', e => {
+        if (isPaused && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'W', 's', 'S', 'a', 'A', 'd', 'D'].includes(e.key)) {
+            return; // Block steering inputs while paused
+        }
+        switch(e.key) {
+            case 'ArrowUp':
+            case 'w':
+            case 'W':
+                if (dy !== GRID_SIZE) { dx = 0; dy = -GRID_SIZE; }
+                e.preventDefault();
+                break;
+            case 'ArrowDown':
+            case 's':
+            case 'S':
+                if (dy !== -GRID_SIZE) { dx = 0; dy = GRID_SIZE; }
+                e.preventDefault();
+                break;
+            case 'ArrowLeft':
+            case 'a':
+            case 'A':
+                if (dx !== GRID_SIZE) { dx = -GRID_SIZE; dy = 0; }
+                e.preventDefault();
+                break;
+            case 'ArrowRight':
+            case 'd':
+            case 'D':
+                if (dx !== -GRID_SIZE) { dx = GRID_SIZE; dy = 0; }
+                e.preventDefault();
+                break;
+        }
+    });
+
+    restartBtn.addEventListener('click', initGame);
+    pauseBtn.addEventListener('click', togglePause);
+    initGame();
+})();
+</script>
+
+</body>
+</html>
