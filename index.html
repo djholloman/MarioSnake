@@ -10,19 +10,63 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
             margin: 0;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        @media (max-width: 480px) {
+            .decorative-pipe {
+                display: none !important;
+            }
         }
     </style>
 </head>
 <body>
 
-<div style="display: flex; justify-content: center; align-items: center; background-color: #5c94fc; padding: 30px; border-radius: 12px; width: 620px; margin: 0 auto; box-shadow: 0px 10px 25px rgba(0,0,0,0.4); position: relative;">
+<style>
+    #mobile-controls {
+        display: none;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        width: 180px;
+        margin: 15px auto 0 auto;
+    }
+    .touch-btn {
+        background-color: #ffcc00;
+        color: #000;
+        border: 3px solid #000;
+        border-radius: 8px;
+        font-size: 20px;
+        font-weight: bold;
+        height: 50px;
+        width: 50px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
+        cursor: pointer;
+    }
+    .touch-btn:active {
+        background-color: #e05000;
+        color: #fff;
+    }
+    /* Show mobile controls on screens with small width or touch capability */
+    @media (max-width: 768px), (pointer: coarse) {
+        #mobile-controls {
+            display: grid;
+        }
+    }
+</style>
+
+<div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; background-color: #5c94fc; padding: 20px; border-radius: 12px; max-width: 620px; margin: 0 auto; box-shadow: 0px 10px 25px rgba(0,0,0,0.4);">
     
     <!-- Left Decorative Mario Pipe -->
-    <div style="width: 45px; height: 180px; display: flex; flex-direction: column; align-items: center; margin-right: 15px;">
-        <div style="width: 55px; height: 30px; background: linear-gradient(90deg, #149c12, #24db21, #149c12); border: 4px solid #000; border-radius: 4px; box-shadow: inset 5px 0 5px rgba(255,255,255,0.3);"></div>
-        <div style="width: 45px; height: 150px; background: linear-gradient(90deg, #10800e, #1cba19, #10800e); border: 4px solid #000; border-top: none; box-shadow: inset 4px 0 4px rgba(255,255,255,0.3);"></div>
+    <div style="width: 45px; height: 120px; display: flex; flex-direction: column; align-items: center; margin: 10px;" class="decorative-pipe">
+        <div style="width: 55px; height: 25px; background: linear-gradient(90deg, #149c12, #24db21, #149c12); border: 4px solid #000; border-radius: 4px; box-shadow: inset 5px 0 5px rgba(255,255,255,0.3);"></div>
+        <div style="width: 45px; height: 95px; background: linear-gradient(90deg, #10800e, #1cba19, #10800e); border: 4px solid #000; border-top: none; box-shadow: inset 4px 0 4px rgba(255,255,255,0.3);"></div>
     </div>
 
     <!-- Main Game Window Container -->
@@ -35,17 +79,33 @@
                 <button id="restartBtn" style="padding: 5px 12px; background-color: #ffcc00; color: #000; border: 2px solid #000; font-weight: bold; border-radius: 4px; cursor: pointer; font-family: 'Courier New', Courier, monospace;">Restart</button>
             </div>
         </div>
-        <canvas id="gameCanvas" width="400" height="400" style="background-color: #000000; border: 6px solid #e05000; border-radius: 4px; display: block; margin: 0 auto;"></canvas>
+        
+        <div style="width: 100%; max-width: 400px; margin: 0 auto;">
+            <canvas id="gameCanvas" width="400" height="400" style="background-color: #000000; border: 6px solid #e05000; border-radius: 4px; display: block; width: 100%; height: auto; box-sizing: border-box;"></canvas>
+        </div>
+        
         <div style="color: #f8f8f8; font-size: 12px; margin-top: 10px;">
-            Use <b>Arrow Keys</b> or <b>WASD</b> to move.<br>
-            Collect standard Red Mushrooms or grab the blinking <b>★ Stars</b> for bonus points!
+            Use <b>Arrow Keys / WASD</b> or the <b>On-Screen D-Pad</b> to play!
+        </div>
+
+        <!-- On-Screen Mobile Touch D-Pad Controls -->
+        <div id="mobile-controls">
+            <div></div>
+            <div class="touch-btn" id="btn-up">▲</div>
+            <div></div>
+            <div class="touch-btn" id="btn-left">◀</div>
+            <div></div>
+            <div class="touch-btn" id="btn-right">▶</div>
+            <div></div>
+            <div class="touch-btn" id="btn-down">▼</div>
+            <div></div>
         </div>
     </div>
 
     <!-- Right Decorative Mario Pipe -->
-    <div style="width: 45px; height: 180px; display: flex; flex-direction: column; align-items: center; margin-left: 15px;">
-        <div style="width: 55px; height: 30px; background: linear-gradient(90deg, #149c12, #24db21, #149c12); border: 4px solid #000; border-radius: 4px; box-shadow: inset 5px 0 5px rgba(255,255,255,0.3);"></div>
-        <div style="width: 45px; height: 150px; background: linear-gradient(90deg, #10800e, #1cba19, #10800e); border: 4px solid #000; border-top: none; box-shadow: inset 4px 0 4px rgba(255,255,255,0.3);"></div>
+    <div style="width: 45px; height: 120px; display: flex; flex-direction: column; align-items: center; margin: 10px;" class="decorative-pipe">
+        <div style="width: 55px; height: 25px; background: linear-gradient(90deg, #149c12, #24db21, #149c12); border: 4px solid #000; border-radius: 4px; box-shadow: inset 5px 0 5px rgba(255,255,255,0.3);"></div>
+        <div style="width: 45px; height: 95px; background: linear-gradient(90deg, #10800e, #1cba19, #10800e); border: 4px solid #000; border-top: none; box-shadow: inset 4px 0 4px rgba(255,255,255,0.3);"></div>
     </div>
 </div>
 
@@ -59,7 +119,7 @@
     const pauseBtn = document.getElementById('pauseBtn');
 
     const GRID_SIZE = 20;
-    const TILE_COUNT = canvas.width / GRID_SIZE;
+    const TILE_COUNT = 20; // Explicitly locked grid size matching design aspect ratio
 
     let snake = [];
     let dx = GRID_SIZE;
@@ -117,11 +177,10 @@
     }
 
     function togglePause() {
-        if (gameInterval === null) return; // Don't pause if game is over
+        if (gameInterval === null) return;
         isPaused = !isPaused;
         if (isPaused) {
             pauseBtn.innerText = "Resume";
-            // Draw Pause Overlay
             ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.fillStyle = '#ffffff';
@@ -197,18 +256,13 @@
         ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Draw Food
         if (food.isStar) {
-            // Blinking Star (Draws a true five-point star)
             ctx.fillStyle = starFlashToggle ? '#f8d818' : '#ffffff';
             drawStar(food.x + GRID_SIZE/2, food.y + GRID_SIZE/2, 5, GRID_SIZE/2, GRID_SIZE/4);
-            
-            // Star Eyes
             ctx.fillStyle = '#000000';
             ctx.fillRect(food.x + 7, food.y + 7, 1.5, 4);
             ctx.fillRect(food.x + 11, food.y + 7, 1.5, 4);
         } else {
-            // Red Mushroom
             ctx.fillStyle = '#ff0000';
             ctx.beginPath();
             ctx.arc(food.x + GRID_SIZE/2, food.y + GRID_SIZE/2 - 2, GRID_SIZE/2, Math.PI, 0);
@@ -217,10 +271,8 @@
             ctx.fillRect(food.x + 4, food.y + GRID_SIZE/2 - 2, 12, 10);
         }
 
-        // Draw Snake (Mario)
         snake.forEach((part, index) => {
             if (index === 0) {
-                // Head (Mario's Cap)
                 ctx.fillStyle = '#ff0000';
                 ctx.fillRect(part.x, part.y, GRID_SIZE, GRID_SIZE);
                 ctx.fillStyle = '#f8b878';
@@ -229,7 +281,6 @@
                 ctx.fillRect(part.x + 10, part.y + 10, 8, 4);
                 ctx.fillRect(part.x + 8, part.y + 4, 3, 4);
             } else {
-                // Body overalls
                 ctx.fillStyle = (index % 2 === 0) ? '#00b0ff' : '#ff0000';
                 ctx.fillRect(part.x + 1, part.y + 1, GRID_SIZE - 2, GRID_SIZE - 2);
             }
@@ -252,37 +303,66 @@
         ctx.fillText("Mario crashed!", canvas.width / 2, canvas.height / 2 + 20);
     }
 
-    window.addEventListener('keydown', e => {
-        if (isPaused && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'W', 's', 'S', 'a', 'A', 'd', 'D'].includes(e.key)) {
-            return; // Block steering inputs while paused
+    // Handle Directional Input Safely
+    function changeDirection(direction) {
+        if (isPaused) return;
+        switch(direction) {
+            case 'UP':
+                if (dy !== GRID_SIZE) { dx = 0; dy = -GRID_SIZE; }
+                break;
+            case 'DOWN':
+                if (dy !== -GRID_SIZE) { dx = 0; dy = GRID_SIZE; }
+                break;
+            case 'LEFT':
+                if (dx !== GRID_SIZE) { dx = -GRID_SIZE; dy = 0; }
+                break;
+            case 'RIGHT':
+                if (dx !== -GRID_SIZE) { dx = GRID_SIZE; dy = 0; }
+                break;
         }
+    }
+
+    // Keyboard Listener
+    window.addEventListener('keydown', e => {
         switch(e.key) {
             case 'ArrowUp':
             case 'w':
             case 'W':
-                if (dy !== GRID_SIZE) { dx = 0; dy = -GRID_SIZE; }
+                changeDirection('UP');
                 e.preventDefault();
                 break;
             case 'ArrowDown':
             case 's':
             case 'S':
-                if (dy !== -GRID_SIZE) { dx = 0; dy = GRID_SIZE; }
+                changeDirection('DOWN');
                 e.preventDefault();
                 break;
             case 'ArrowLeft':
             case 'a':
             case 'A':
-                if (dx !== GRID_SIZE) { dx = -GRID_SIZE; dy = 0; }
+                changeDirection('LEFT');
                 e.preventDefault();
                 break;
             case 'ArrowRight':
             case 'd':
             case 'D':
-                if (dx !== -GRID_SIZE) { dx = GRID_SIZE; dy = 0; }
+                changeDirection('RIGHT');
                 e.preventDefault();
                 break;
         }
     });
+
+    // Mobile Touch Controllers
+    document.getElementById('btn-up').addEventListener('touchstart', e => { changeDirection('UP'); e.preventDefault(); });
+    document.getElementById('btn-down').addEventListener('touchstart', e => { changeDirection('DOWN'); e.preventDefault(); });
+    document.getElementById('btn-left').addEventListener('touchstart', e => { changeDirection('LEFT'); e.preventDefault(); });
+    document.getElementById('btn-right').addEventListener('touchstart', e => { changeDirection('RIGHT'); e.preventDefault(); });
+
+    // Click fallback for testing mobile layout on Desktop
+    document.getElementById('btn-up').addEventListener('click', () => changeDirection('UP'));
+    document.getElementById('btn-down').addEventListener('click', () => changeDirection('DOWN'));
+    document.getElementById('btn-left').addEventListener('click', () => changeDirection('LEFT'));
+    document.getElementById('btn-right').addEventListener('click', () => changeDirection('RIGHT'));
 
     restartBtn.addEventListener('click', initGame);
     pauseBtn.addEventListener('click', togglePause);
